@@ -1,0 +1,228 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity Validation Blueprints
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'handle', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'handle', 'bio', 'avatarAssetId', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 32 && data.handle.matches('^@[a-zA-Z0-9_\\-]{1,31}$')
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
+        && (!('avatarAssetId' in data) || (data.avatarAssetId is string && data.avatarAssetId.size() <= 128))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'handle', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'handle', 'bio', 'avatarAssetId', 'updatedAt'])
+        && data.uid is string && data.uid == request.auth.uid && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 32 && data.handle.matches('^@[a-zA-Z0-9_\\-]{1,31}$')
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
+        && (!('avatarAssetId' in data) || (data.avatarAssetId is string && data.avatarAssetId.size() <= 128))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedProject(data, projectId) {
+      return data.keys().hasAll(['id', 'ownerId', 'title', 'activeSceneId', 'variables', 'scenes', 'assets', 'sceneCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'title', 'description', 'activeSceneId', 'variables', 'scenes', 'assets', 'sceneCount', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == projectId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && data.activeSceneId is string && data.activeSceneId.size() >= 1 && data.activeSceneId.size() <= 128
+        && data.variables is list && data.variables.size() <= 100
+        && data.scenes is list && data.scenes.size() >= 1 && data.scenes.size() <= 30
+        && data.assets is list && data.assets.size() <= 120
+        && data.sceneCount is number && data.sceneCount >= 1 && data.sceneCount <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPixelAsset(data, assetId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'category', 'width', 'height', 'palette', 'pixels', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'category', 'width', 'height', 'palette', 'pixels', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == assetId && isValidId(data.id)
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 64
+        && data.category in ['sprite', 'texture', 'background']
+        && data.width is number && data.width >= 4 && data.width <= 96
+        && data.height is number && data.height >= 4 && data.height <= 96
+        && data.palette is list && data.palette.size() <= 64
+        && (data.palette.size() == 0 || data.palette[0] is string)
+        && data.pixels is string && data.pixels.size() <= 40000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublishedGame(data, gameId) {
+      return data.keys().hasAll(['id', 'ownerId', 'authorHandle', 'title', 'activeSceneId', 'variables', 'scenes', 'assets', 'views', 'likes', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'authorHandle', 'title', 'description', 'activeSceneId', 'variables', 'scenes', 'assets', 'views', 'likes', 'published', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == gameId && isValidId(data.id)
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.authorHandle is string && data.authorHandle.size() >= 2 && data.authorHandle.size() <= 32 && data.authorHandle.matches('^@[a-zA-Z0-9_\\-]{1,31}$')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && data.activeSceneId is string && data.activeSceneId.size() >= 1 && data.activeSceneId.size() <= 128
+        && data.variables is list && data.variables.size() <= 100
+        && data.scenes is list && data.scenes.size() >= 1 && data.scenes.size() <= 30
+        && data.assets is list && data.assets.size() <= 120
+        && data.views is number && data.views >= 0
+        && data.likes is number && data.likes >= 0
+        && data.published is bool && data.published == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Private User Profile (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPrivate(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'handle', 'bio', 'avatarAssetId', 'photoURL', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 2. Public Creator Profile (No PII)
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'handle', 'bio', 'avatarAssetId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 3. Saved Studio Projects (Owner-Scoped)
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidSavedProject(incoming(), projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidSavedProject(incoming(), projectId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'activeSceneId', 'variables', 'scenes', 'assets', 'sceneCount', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 4. Personal Pixel Art Asset Library (Owner-Scoped)
+    match /userAssets/{assetId} {
+      allow get: if isSignedIn() && isValidId(assetId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(assetId)
+        && isValidPixelAsset(incoming(), assetId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(assetId)
+        && isValidPixelAsset(incoming(), assetId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'width', 'height', 'palette', 'pixels', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(assetId) && existing().ownerId == request.auth.uid;
+    }
+
+    // 5. Publicly Published Games Catalog
+    match /publishedGames/{gameId} {
+      allow get: if isValidId(gameId) && existing().published == true;
+      allow list: if resource.data.published == true;
+      allow create: if isVerifiedUser()
+        && isValidId(gameId)
+        && isValidPublishedGame(incoming(), gameId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().views == 1
+        && incoming().likes == 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(gameId)
+        && isValidPublishedGame(incoming(), gameId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && (
+          // Action 1: Owner updates game content
+          (
+            existing().ownerId == request.auth.uid
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'authorHandle', 'activeSceneId', 'variables', 'scenes', 'assets', 'updatedAt'])
+          )
+          ||
+          // Action 2: Community engagement (single-step like/view update)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'views'])
+            && incoming().views >= existing().views
+            && incoming().views <= existing().views + 1
+            && incoming().likes >= existing().likes - 1
+            && incoming().likes <= existing().likes + 1
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(gameId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlassWeb 5.0 — Студия пиксельных игр, визуальный код и портал</title>
+    <meta name="description" content="Студия визуальной разработки игр в стиле Apple Glassmorphism: пиксельный редактор спрайтов, текстур и фонов, мультисцены, гибкая камера и облачные сохранения.">
+    <meta property="og:title" content="GlassWeb 5.0 — Студия пиксельных игр, визуальный код и портал">
+    <meta property="og:description" content="Студия визуальной разработки игр в стиле Apple Glassmorphism: пиксельный редактор спрайтов, текстур и фонов, мультисцены, гибкая камера и облачные сохранения.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/glass.css">
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- СКРЫТЫЙ INPUT ДЛЯ ИМПОРТА JSON-ПРОЕКТА -->
+    <input id="import-project-file" type="file" accept=".json,application/json" onchange="handleImportProjectJsonFile(event)" class="hidden">
+
+    <!-- ======================================================================= -->
+    <!-- ВЕРХНЯЯ СТЕКЛЯННАЯ НАВИГАЦИЯ (3 ЗОНЫ)                                   -->
+    <!-- ======================================================================= -->
+    <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
+        <div class="max-w-[1620px] mx-auto vision-glass rounded-[22px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Зона 1: Бренд -->
+            <button type="button" onclick="switchMainView('catalog')" class="flex items-center gap-3 text-left group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-base sm:text-lg tracking-tight text-white">GlassWeb</span>
+                        <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30">v5.0</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 hidden md:block">Пиксель-арт студия · Визуальный код · Облачные проекты</p>
+                </div>
+            </button>
+
+            <!-- Зона 2: Главные разделы -->
+            <nav class="flex items-center gap-1 bg-black/40 p-1 rounded-2xl border border-white/10">
+                <button type="button" id="nav-catalog-btn" onclick="switchMainView('catalog')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-slate-950 shadow">
+                    Каталог
+                </button>
+                <button type="button" id="nav-studio-btn" onclick="switchMainView('studio')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-zinc-300 hover:text-white">
+                    Студия
+                </button>
+                <button type="button" id="nav-pixel-btn" onclick="switchMainView('pixel')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-zinc-300 hover:text-white">
+                    Пиксель-арт
+                </button>
+                <button type="button" id="nav-profile-btn" onclick="switchMainView('profile')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-zinc-300 hover:text-white">
+                    Профиль
+                </button>
+            </nav>
+
+            <!-- Зона 3: Создать + Аккаунт -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="createBlankAndOpenStudio()" class="apple-btn px-3.5 py-2 rounded-2xl text-xs font-bold text-white">
+                    + Новая игра
+                </button>
+                <div id="header-account-slot"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ======================================================================= -->
+    <!-- РАЗДЕЛ 1: КАТАЛОГ ИГР & БОРЬБА ЗА ТОП-1                                  -->
+    <!-- ======================================================================= -->
+    <main id="view-catalog" class="max-w-[1620px] mx-auto px-3 sm:px-6 py-6 space-y-6">
+
+        <!-- Промо-слот в шапке каталога -->
+        <section class="vision-glass rounded-[28px] p-5 sm:p-6 relative overflow-hidden border border-sky-400/25">
+            <div class="absolute -right-24 -top-24 w-80 h-80 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-24 -bottom-24 w-80 h-80 rounded-full bg-purple-500/15 blur-3xl pointer-events-none"></div>
+
+            <div class="relative flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-5">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 flex-1">
+                    <div class="w-full sm:w-56 aspect-video rounded-2xl overflow-hidden border border-white/15 bg-black/50 shrink-0 relative">
+                        <canvas id="promo-thumb-canvas" width="320" height="180" class="w-full h-full object-cover pixelated"></canvas>
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow">
+                            ПРОМО ТОП
+                        </span>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-mono text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-lg border border-amber-400/30">
+                                Слот активен: <strong id="promo-countdown">23:59:59</strong>
+                            </span>
+                            <span id="promo-author-badge" class="text-xs text-zinc-400 font-mono">@story_weaver</span>
+                        </div>
+                        <h2 id="promo-game-title" class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Chrono Quest: 3 Комнаты</h2>
+                        <p id="promo-game-desc" class="text-xs sm:text-sm text-zinc-300 max-w-2xl line-clamp-2"></p>
+                        <div class="pt-1 flex flex-wrap items-center gap-2">
+                            <button type="button" id="promo-play-btn" class="apple-btn px-4 py-2 rounded-xl text-xs font-bold text-white">
+                                Запустить игру
+                            </button>
+                            <button type="button" onclick="openPromoModal()" class="vision-pill px-3.5 py-2 rounded-xl text-xs font-semibold text-amber-300 border-amber-400/30">
+                                Выкупить промо-слот ($2 / 24ч)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Фильтры и поиск -->
+        <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <button type="button" id="sort-top-btn" onclick="setCatalogSort('top')" class="px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white text-slate-950 shadow transition-all">
+                    Топ-1 по рейтингу
+                </button>
+                <button type="button" id="sort-new-btn" onclick="setCatalogSort('new')" class="vision-pill px-4 py-2 rounded-2xl text-xs sm:text-sm font-semibold text-zinc-300">
+                    Новые
+                </button>
+            </div>
+            <div class="relative w-full sm:w-80">
+                <input id="catalog-search" type="text" oninput="renderCatalogFeed()" placeholder="Поиск игр или авторов..." class="w-full vision-glass rounded-2xl px-4 py-2 text-xs sm:text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-sky-400">
+            </div>
+        </section>
+
+        <!-- Сетка карточек игр -->
+        <section id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></section>
+    </main>
+
+    <!-- ======================================================================= -->
+    <!-- РАЗДЕЛ 2: ВИЗУАЛЬНАЯ СТУДИЯ 5.0 (СЦЕНА СВЕРХУ, КОД И ПАЛИТРА РЯДОМ!)    -->
+    <!-- ======================================================================= -->
+    <section id="view-studio" class="hidden max-w-[1620px] mx-auto px-3 sm:px-6 py-4 space-y-3">
+
+        <!-- Компактная панель проекта -->
+        <div class="vision-glass rounded-[20px] p-2.5 px-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+                <input id="studio-game-title" type="text" value="Космический Проект"
+                       onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                       placeholder="Название проекта..."
+                       class="bg-black/45 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-sky-400 w-48 sm:w-60">
+
+                <button type="button" id="btn-save-project" onclick="saveCurrentProjectToCloud()" title="Сохранить проект (Ctrl+S)"
+                        class="vision-pill px-3 py-1.5 rounded-xl text-xs font-bold text-sky-300 border-sky-400/35">
+                    Сохранить
+                </button>
+
+                <!-- Исправленный Undo / Redo со счётчиком шагов -->
+                <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+                    <button type="button" id="btn-undo" onclick="performUndo()" disabled title="Отменить (Ctrl+Z)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-white/10 disabled:opacity-35 flex items-center gap-1">
+                        <span>↶ Undo</span>
+                        <span id="undo-count-badge" class="text-[10px] font-mono text-sky-300"></span>
+                    </button>
+                    <button type="button" id="btn-redo" onclick="performRedo()" disabled title="Повторить (Ctrl+Y)"
+                            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-white/10 disabled:opacity-35 flex items-center gap-1">
+                        <span>↷ Redo</span>
+                        <span id="redo-count-badge" class="text-[10px] font-mono text-sky-300"></span>
+                    </button>
+                </div>
+
+                <button type="button" onclick="openVariablesModal()" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 border-rose-400/30">
+                    Переменные (<span id="vars-count-badge" class="font-mono">1</span>)
+                </button>
+                <button type="button" onclick="exportCurrentProjectJson()" title="Экспорт проекта в JSON" class="vision-pill px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-300">
+                    JSON ↓
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="st-play-toggle" onclick="toggleStudioTest()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-1.5 shadow-lg">
+                    Запустить тест
+                </button>
+                <button type="button" onclick="toggleDebuggerPanel()" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-300">
+                    Отладчик
+                </button>
+                <button type="button" onclick="openPublishModal()" class="apple-btn px-4 py-1.5 rounded-xl text-xs font-bold text-white">
+                    Опубликовать
+                </button>
+            </div>
+        </div>
+
+        <!-- ВЕРХНИЙ ЯРУС: СЦЕНЫ + ХОЛСТ С КАМЕРОЙ HUD (8 cols) | СПРАЙТЫ, W×H И КАМЕРА (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+
+            <!-- Левая часть (8 cols): Менеджер сцен + Игровая сцена с удобной навигацией камеры -->
+            <div class="xl:col-span-8 space-y-3">
+                <!-- Панель сцен -->
+                <div class="vision-glass rounded-[20px] p-2.5 px-3.5 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Сцены</span>
+                            <span id="st-scene-counter" class="text-[10.5px] font-mono px-2 py-0.5 rounded-lg bg-white/10 text-zinc-300">1 / 1</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1">
+                            <button type="button" onclick="addNewScene()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-200 text-[11px] font-bold">
+                                + Сцена
+                            </button>
+                            <button type="button" onclick="duplicateActiveScene()" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-200">Дубль</button>
+                            <button type="button" onclick="moveActiveScene(-1)" title="Сдвинуть влево" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-bold text-zinc-300">◀</button>
+                            <button type="button" onclick="moveActiveScene(1)" title="Сдвинуть вправо" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-bold text-zinc-300">▶</button>
+                            <button type="button" onclick="openRenameSceneModal()" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-200">Имя</button>
+                            <button type="button" id="btn-del-scene" onclick="deleteActiveScene()" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-semibold text-rose-300 hover:bg-rose-500/20 disabled:opacity-30">Удалить</button>
+                        </div>
+                    </div>
+                    <div id="st-scenes-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+                </div>
+
+                <!-- Холст сцены + Плавающий HUD камеры (Выбор / Рука / Зум / Сброс / Вписать) -->
+                <div class="vision-glass rounded-[22px] p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span id="st-status-text" class="font-bold text-zinc-200">Режим редактирования</span>
+                            <span class="text-[11px] text-zinc-400 hidden sm:inline">· Колесо = зум · Пробел или ПКМ = камера · Белые маркеры = размер W×H</span>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-[11px] font-mono text-zinc-400">
+                            <span id="st-world-size-badge" class="text-sky-300">800×500</span>
+                            <span id="st-fps-badge" class="hidden text-emerald-400 font-bold">60 FPS</span>
+                            <span id="st-cursor-coords">X:400 Y:250</span>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-black/70">
+                        <canvas id="studio-canvas" width="800" height="500" class="w-full h-full block"></canvas>
+
+                        <!-- Плавающий HUD навигации камеры сцены -->
+                        <div class="stage-hud absolute bottom-3 left-3 z-10 rounded-2xl p-1 flex items-center gap-1">
+                            <button type="button" id="btn-stage-tool-select" onclick="setStageTool('select')" title="Инструмент Выбор и размер"
+                                    class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-sky-500 text-slate-950 transition-colors">
+                                ↖ Выбор
+                            </button>
+                            <button type="button" id="btn-stage-tool-pan" onclick="setStageTool('pan')" title="Перемещение камеры (или удерживайте Пробел / ПКМ)"
+                                    class="px-2.5 py-1 rounded-xl text-[11px] font-bold text-zinc-300 hover:bg-white/10 transition-colors">
+                                ✋ Камера
+                            </button>
+                            <div class="w-px h-4 bg-white/15 mx-0.5"></div>
+                            <button type="button" onclick="zoomStudioCamera(-0.15)" title="Отдалить" class="px-2 py-1 rounded-lg text-xs font-bold text-zinc-200 hover:bg-white/10">−</button>
+                            <span id="stage-zoom-label" class="px-1.5 text-[11px] font-mono text-sky-300 min-w-[42px] text-center">100%</span>
+                            <button type="button" onclick="zoomStudioCamera(0.15)" title="Приблизить" class="px-2 py-1 rounded-lg text-xs font-bold text-zinc-200 hover:bg-white/10">+</button>
+                            <div class="w-px h-4 bg-white/15 mx-0.5"></div>
+                            <button type="button" onclick="resetStudioCamera()" title="Сбросить позицию и масштаб 100%" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-200 hover:bg-white/10">
+                                Сброс
+                            </button>
+                            <button type="button" onclick="fitStudioCameraToScene()" title="Вписать всю сцену в экран" class="px-2 py-1 rounded-lg text-[11px] font-semibold text-zinc-200 hover:bg-white/10">
+                                Вписать
+                            </button>
+                        </div>
+
+                        <!-- Оверлей сюжетного выбора -->
+                        <div id="studio-choice-overlay" class="hidden absolute inset-x-4 bottom-16 vision-glass-elevated rounded-2xl p-4 border border-purple-400/40 space-y-2.5">
+                            <p id="studio-choice-prompt" class="text-xs sm:text-sm font-bold text-white"></p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="studio-choice-btn-a" class="apple-btn py-2 px-3 rounded-xl text-xs font-bold text-white"></button>
+                                <button type="button" id="studio-choice-btn-b" class="vision-pill py-2 px-3 rounded-xl text-xs font-bold text-white"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая часть (4 cols): Спрайты & W×H Инспектор + Гибкая Камера + Отладчик -->
+            <div class="xl:col-span-4 space-y-3">
+                <!-- Спрайты и Инспектор (независимые оси W×H, пиксель-арт ассеты) -->
+                <div class="vision-glass rounded-[22px] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Объекты сцены</h3>
+                        <button type="button" onclick="openAddSpriteModal()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/35 text-sky-200 text-[11px] font-bold">
+                            + Добавить
+                        </button>
+                    </div>
+                    <div id="st-sprites-list" class="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto"></div>
+                    <div id="st-sprite-inspector" class="pt-2 border-t border-white/10"></div>
+                </div>
+
+                <!-- Полотно, Пиксельный фон и Гибкая Камера (Offset X/Y, Deadzone, Clamp) -->
+                <div class="vision-glass rounded-[22px] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Сцена и Игровая Камера</h3>
+                        <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+                            <input id="st-grid-toggle" type="checkbox" checked onchange="pushUndoSnapshot(); updateSceneProp('showGrid', this.checked)" class="accent-sky-400">
+                            <span>Сетка</span>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-0.5">Границы мира</label>
+                            <select id="st-world-mode" onchange="pushUndoSnapshot(); updateSceneProp('worldMode', this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white">
+                                <option value="bounded">Ограниченный</option>
+                                <option value="borderless">Безрамочный</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-0.5">Базовая тема</label>
+                            <select id="st-bg-theme" onchange="pushUndoSnapshot(); updateSceneProp('bgTheme', this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white">
+                                <option value="deep-space">Космос</option>
+                                <option value="cyber-grid">Кибер-сетка</option>
+                                <option value="neon-night">Неон-ночь</option>
+                                <option value="frosted-light">Светлый</option>
+                                <option value="dungeon-dark">Подземелье</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Пиксельный фон сцены -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-white/10">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] text-zinc-400 mb-0.5">Пиксельный фон сцены</label>
+                            <select id="st-bg-asset" onchange="pushUndoSnapshot(); updateSceneProp('bgAssetId', this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-0.5">Режим</label>
+                            <select id="st-bg-mode" onchange="pushUndoSnapshot(); updateSceneProp('bgMode', this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] text-white">
+                                <option value="stretch">Растянуть</option>
+                                <option value="tile">Плитка</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="openSceneBgInPixelEditor()" class="col-span-3 px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/35 text-[11px] font-semibold text-purple-200">
+                            Нарисовать или изменить фон в Пиксель-редакторе
+                        </button>
+                    </div>
+
+                    <!-- Размер полотна -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 border-t border-white/10">
+                        <div>
+                            <label class="block text-[10px] text-zinc-400">Пресет</label>
+                            <select id="st-size-preset" onchange="applyCanvasSizePreset(this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] text-white">
+                                <option value="800x500">800×500</option>
+                                <option value="1024x640">1024×640</option>
+                                <option value="1280x720">1280×720</option>
+                                <option value="600x800">600×800</option>
+                                <option value="1600x900">1600×900</option>
+                                <option value="custom">Свой</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400">Ширина</label>
+                            <input id="st-world-w" type="number" min="320" max="4000" value="800"
+                                   onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                   oninput="updateSceneDimensions(Number(this.value), null)"
+                                   class="w-full bg-black/40 border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400">Высота</label>
+                            <input id="st-world-h" type="number" min="320" max="4000" value="500"
+                                   onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                   oninput="updateSceneDimensions(null, Number(this.value))"
+                                   class="w-full bg-black/40 border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                        </div>
+                    </div>
+
+                    <!-- Гибкая настройка привязанной камеры: Offset X/Y, Deadzone, Smooth, Zoom, Clamp -->
+                    <div class="pt-1.5 border-t border-white/10 space-y-1.5">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div>
+                                <label class="block text-[10px] text-zinc-400">Привязка</label>
+                                <select id="st-cam-target" onchange="pushUndoSnapshot(); updateSceneCameraProp('target', this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] text-white">
+                                    <option value="none">Нет</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-cyan-300">Смещ. X</label>
+                                <input id="st-cam-offset-x" type="number" min="-1500" max="1500" value="0"
+                                       onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                       oninput="updateSceneCameraProp('offsetX', Number(this.value))"
+                                       class="w-full bg-black/40 border border-cyan-400/35 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-cyan-300">Смещ. Y</label>
+                                <input id="st-cam-offset-y" type="number" min="-1500" max="1500" value="0"
+                                       onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                       oninput="updateSceneCameraProp('offsetY', Number(this.value))"
+                                       class="w-full bg-black/40 border border-cyan-400/35 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <div>
+                                <label class="block text-[10px] text-zinc-400">Плавность</label>
+                                <input id="st-cam-smooth" type="number" step="0.05" min="0.02" max="1" value="0.15"
+                                       onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                       oninput="updateSceneCameraProp('smooth', Number(this.value))"
+                                       class="w-full bg-black/40 border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-zinc-400">Зум игры %</label>
+                                <input id="st-cam-zoom" type="number" min="25" max="300" value="100"
+                                       onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                       oninput="updateSceneCameraProp('zoom', Number(this.value))"
+                                       class="w-full bg-black/40 border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-zinc-400">Deadzone</label>
+                                <input id="st-cam-deadzone" type="number" min="0" max="400" value="0"
+                                       onfocus="beginUndoEdit()" onblur="commitUndoEdit()"
+                                       oninput="updateSceneCameraProp('deadzone', Number(this.value))"
+                                       class="w-full bg-black/40 border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-white">
+                            </div>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer pt-0.5">
+                            <input id="st-cam-clamp" type="checkbox" onchange="pushUndoSnapshot(); updateSceneCameraProp('clampToBounds', this.checked)" class="accent-cyan-400">
+                            <span>Ограничить камеру границами сцены</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Live Отладчик (скрыт по умолчанию или переключается кнопкой) -->
+                <div id="live-debugger-card" class="hidden vision-glass rounded-[22px] p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Live Отладчик</h3>
+                        <span id="dbg-clones-badge" class="text-[10px] font-mono text-zinc-400">Клонов: 0</span>
+                    </div>
+                    <div id="dbg-scene-badge" class="text-[10.5px] font-mono text-sky-300 bg-sky-500/10 px-2.5 py-1 rounded-lg border border-sky-400/20">
+                        Сцена: Комната 1 (800×500)
+                    </div>
+                    <div id="dbg-cam-coords" class="text-[10.5px] font-mono text-zinc-400 bg-black/30 px-2.5 py-1 rounded-lg border border-white/10">
+                        Камера: X:400 Y:250 · 100%
+                    </div>
+                    <div id="studio-watchers-content" class="space-y-1 max-h-32 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- НИЖНИЙ ЯРУС (В ОДИН РЯД): ПАЛИТРА БЛОКОВ (4 cols) ВПЛОТНУЮ К ПОЛЮ КОДА (8 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+            <!-- Палитра блоков прямо рядом со скриптами -->
+            <div class="xl:col-span-4 vision-glass rounded-[22px] p-3.5 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-200">Палитра блоков</h3>
+                    <span class="text-[10.5px] text-zinc-400">Тяни вправо или кликни</span>
+                </div>
+                <div id="block-categories-bar" class="grid grid-cols-3 gap-1"></div>
+                <div id="block-palette-list" class="space-y-2 flex-1 max-h-[430px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Просторное поле скриптов (блоки внутри стеков перетаскиваются за ⋮⋮) -->
+            <div class="xl:col-span-8 vision-glass rounded-[22px] p-3.5 flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Скрипты объекта:</span>
+                        <span id="ws-sprite-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-200 border border-purple-400/30">Игрок</span>
+                        <span class="text-[11px] text-zinc-400 hidden sm:inline">· Любой блок можно перетаскивать за ручку ⋮⋮</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="autoAlignStacks()" class="vision-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold text-zinc-200">Выровнять</button>
+                        <button type="button" onclick="changeWorkspaceZoom(-0.1)" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-bold">−</button>
+                        <span id="ws-zoom-label" class="text-[11px] font-mono text-zinc-400">100%</span>
+                        <button type="button" onclick="changeWorkspaceZoom(0.1)" class="vision-pill px-2 py-1 rounded-lg text-[11px] font-bold">+</button>
+                    </div>
+                </div>
+
+                <div id="script-workspace-canvas"
+                     ondragover="handleWorkspaceDragOver(event)"
+                     ondragleave="handleWorkspaceDragLeave(event)"
+                     ondrop="handleWorkspaceDrop(event)"
+                     class="workspace-grid relative w-full h-[460px] rounded-2xl border border-white/15 overflow-auto p-4">
+                    <div id="script-stacks-layer" class="relative min-w-[780px] min-h-[420px] origin-top-left transition-transform"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- РАЗДЕЛ 3: ПИКСЕЛЬНЫЙ РЕДАКТОР СПРАЙТОВ, ТЕКСТУР И ФОНОВ                 -->
+    <!-- ======================================================================= -->
+    <section id="view-pixel-editor" class="hidden max-w-[1620px] mx-auto px-3 sm:px-6 py-4 space-y-3">
+
+        <!-- Верхняя панель пиксельного редактора -->
+        <div class="vision-glass rounded-[22px] p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+                <input id="px-asset-name" type="text" value="Новый спрайт" placeholder="Название ассета..."
+                       class="bg-black/45 border border-white/15 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-white w-44 sm:w-52">
+
+                <select id="px-asset-category" onchange="renderPixelEditorCanvas()" class="bg-zinc-900 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-white">
+                    <option value="sprite">Персонаж / Спрайт</option>
+                    <option value="texture">Тайловая текстура</option>
+                    <option value="background">Задний фон сцены</option>
+                </select>
+
+                <!-- Выбор размера холста (пресеты + произвольный W×H) -->
+                <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+                    <select id="px-size-preset" onchange="applyPixelSizePreset(this.value)" class="bg-zinc-900 border border-white/10 rounded-lg px-2 py-1 text-[11px] font-mono text-sky-300">
+                        <option value="8x8">8×8</option>
+                        <option value="12x12">12×12</option>
+                        <option value="16x16" selected>16×16</option>
+                        <option value="24x24">24×24</option>
+                        <option value="32x32">32×32</option>
+                        <option value="48x30">48×30 (Фон)</option>
+                        <option value="64x64">64×64 (HD)</option>
+                        <option value="custom">Свой</option>
+                    </select>
+                    <input id="px-canvas-w" type="number" min="4" max="96" value="16" class="w-12 bg-black/50 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] font-mono text-white text-center">
+                    <span class="text-zinc-500 text-xs">×</span>
+                    <input id="px-canvas-h" type="number" min="4" max="96" value="16" class="w-12 bg-black/50 border border-white/15 rounded-lg px-1.5 py-1 text-[11px] font-mono text-white text-center">
+                    <button type="button" onclick="resizePixelCanvas(document.getElementById('px-canvas-w').value, document.getElementById('px-canvas-h').value)"
+                            class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white">
+                        OK
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10">
+                    <button type="button" id="px-btn-undo" onclick="pixelUndo()" disabled class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-white/10 disabled:opacity-35">↶</button>
+                    <button type="button" id="px-btn-redo" onclick="pixelRedo()" disabled class="px-2.5 py-1 rounded-lg text-xs font-semibold text-zinc-200 hover:bg-white/10 disabled:opacity-35">↷</button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="exportPixelAssetPng()" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200">PNG ↓</button>
+                <button type="button" onclick="savePixelEditorAsset()" class="vision-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-sky-300 border-sky-400/35">Сохранить в библиотеку</button>
+                <button type="button" onclick="applyPixelAssetToSelectedSprite()" class="apple-btn px-3.5 py-1.5 rounded-xl text-xs font-bold text-white">Применить к спрайту</button>
+                <button type="button" onclick="applyPixelAssetToActiveSceneBg()" class="vision-pill px-3.5 py-1.5 rounded-xl text-xs font-bold text-purple-300 border-purple-400/35">Сделать фоном сцены</button>
+            </div>
+        </div>
+
+        <!-- Рабочая область пиксельного редактора (3 колонки) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-start">
+
+            <!-- Колонка 1 (3 cols): Инструменты, кисть, симметрия и сдвиг тайлов -->
+            <div class="xl:col-span-3 vision-glass rounded-[22px] p-3.5 space-y-4">
+                <div class="space-y-2">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-300">Инструменты</h3>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" data-px-tool="pencil" onclick="setPixelTool('pencil')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-sky-500 text-slate-950 transition-colors">Карандаш</button>
+                        <button type="button" data-px-tool="eraser" onclick="setPixelTool('eraser')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Ластик</button>
+                        <button type="button" data-px-tool="bucket" onclick="setPixelTool('bucket')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Заливка</button>
+                        <button type="button" data-px-tool="eyedropper" onclick="setPixelTool('eyedropper')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Пипетка</button>
+                        <button type="button" data-px-tool="line" onclick="setPixelTool('line')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Линия</button>
+                        <button type="button" data-px-tool="rect" onclick="setPixelTool('rect')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Прямоуг.</button>
+                        <button type="button" data-px-tool="circle" onclick="setPixelTool('circle')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Круг / Овал</button>
+                        <button type="button" data-px-tool="shade" onclick="setPixelTool('shade')" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors">Свет / Тень</button>
+                    </div>
+                </div>
+
+                <!-- Размер кисти -->
+                <div class="space-y-1.5 pt-2 border-t border-white/10">
+                    <div class="text-[11px] font-semibold text-zinc-400">Толщина кисти (px)</div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-px-brush="1" onclick="setPixelBrushSize(1)" class="py-1.5 rounded-lg text-xs font-mono font-bold bg-white text-black">1px</button>
+                        <button type="button" data-px-brush="2" onclick="setPixelBrushSize(2)" class="py-1.5 rounded-lg text-xs font-mono font-bold bg-white/5 text-zinc-300">2px</button>
+                        <button type="button" data-px-brush="3" onclick="setPixelBrushSize(3)" class="py-1.5 rounded-lg text-xs font-mono font-bold bg-white/5 text-zinc-300">3px</button>
+                        <button type="button" data-px-brush="4" onclick="setPixelBrushSize(4)" class="py-1.5 rounded-lg text-xs font-mono font-bold bg-white/5 text-zinc-300">4px</button>
+                    </div>
+                </div>
+
+                <!-- Симметрия, сетка, заливка фигур -->
+                <div class="space-y-1.5 pt-2 border-t border-white/10">
+                    <div class="text-[11px] font-semibold text-zinc-400">Опции рисования</div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" id="px-opt-mirror-x" onclick="togglePixelOption('mirrorX')" class="px-2.5 py-1.5 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold text-zinc-300">Зеркало X</button>
+                        <button type="button" id="px-opt-mirror-y" onclick="togglePixelOption('mirrorY')" class="px-2.5 py-1.5 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold text-zinc-300">Зеркало Y</button>
+                        <button type="button" id="px-opt-grid" onclick="togglePixelOption('grid')" class="px-2.5 py-1.5 rounded-xl border border-sky-400 bg-sky-500/30 text-[11px] font-semibold text-sky-200">Сетка</button>
+                        <button type="button" id="px-opt-filled" onclick="togglePixelOption('filled')" class="px-2.5 py-1.5 rounded-xl border border-white/15 bg-white/5 text-[11px] font-semibold text-zinc-300">Заливать фигуры</button>
+                    </div>
+                </div>
+
+                <!-- Трансформации и бесшовный сдвиг (для текстур платформ) -->
+                <div class="space-y-1.5 pt-2 border-t border-white/10">
+                    <div class="text-[11px] font-semibold text-zinc-400">Трансформация и сдвиг тайла</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="transformPixelCanvas('flipH')" class="vision-pill py-1.5 rounded-lg text-[11px] font-semibold text-zinc-200">Отраз. H</button>
+                        <button type="button" onclick="transformPixelCanvas('flipV')" class="vision-pill py-1.5 rounded-lg text-[11px] font-semibold text-zinc-200">Отраз. V</button>
+                        <button type="button" onclick="transformPixelCanvas('rotate90')" class="vision-pill py-1.5 rounded-lg text-[11px] font-semibold text-zinc-200">Поворот</button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 pt-1">
+                        <button type="button" onclick="transformPixelCanvas('nudge:left')" class="vision-pill py-1 rounded-lg text-xs font-bold text-zinc-200">←</button>
+                        <button type="button" onclick="transformPixelCanvas('nudge:up')" class="vision-pill py-1 rounded-lg text-xs font-bold text-zinc-200">↑</button>
+                        <button type="button" onclick="transformPixelCanvas('nudge:down')" class="vision-pill py-1 rounded-lg text-xs font-bold text-zinc-200">↓</button>
+                        <button type="button" onclick="transformPixelCanvas('nudge:right')" class="vision-pill py-1 rounded-lg text-xs font-bold text-zinc-200">→</button>
+                    </div>
+                    <button type="button" onclick="transformPixelCanvas('clear')" class="w-full mt-1 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-semibold text-rose-300">
+                        Очистить холст
+                    </button>
+                </div>
+            </div>
+
+            <!-- Колонка 2 (5 cols): Пиксельный холст -->
+            <div class="xl:col-span-5 vision-glass rounded-[22px] p-4 flex flex-col items-center gap-3">
+                <div class="w-full flex items-center justify-between text-xs text-zinc-400">
+                    <span>ЛКМ — рисовать · ПКМ — стирать · Alt+клик — пипетка</span>
+                    <span id="px-cursor-pos" class="font-mono text-sky-300">0, 0</span>
+                </div>
+                <div class="w-full min-h-[460px] rounded-2xl bg-black/50 border border-white/15 flex items-center justify-center p-4 overflow-auto">
+                    <canvas id="pixel-editor-canvas" class="rounded-lg shadow-2xl border border-white/20 cursor-crosshair pixelated"></canvas>
+                </div>
+                <div class="w-full flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="createNewPixelAssetDraft('sprite')" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200">+ Чистый спрайт</button>
+                        <button type="button" onclick="createNewPixelAssetDraft('texture')" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200">+ Чистая текстура</button>
+                        <button type="button" onclick="createNewPixelAssetDraft('background')" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-semibold text-zinc-200">+ Чистый фон</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Колонка 3 (4 cols): Превью (1× и 3×3 тайлинг), Палитра и Библиотека ассетов -->
+            <div class="xl:col-span-4 space-y-3">
+                <!-- Превью и Цвета -->
+                <div class="vision-glass rounded-[22px] p-3.5 space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="text-center space-y-1">
+                            <div class="text-[10px] font-mono text-zinc-400">Превью</div>
+                            <canvas id="px-preview-single" width="84" height="84" class="rounded-xl pixel-checker border border-white/15 pixelated"></canvas>
+                        </div>
+                        <div id="px-preview-tile-wrap" class="hidden text-center space-y-1">
+                            <div class="text-[10px] font-mono text-sky-300">Тайлинг 3×3</div>
+                            <canvas id="px-preview-tile" width="84" height="84" class="rounded-xl pixel-checker border border-sky-400/35 pixelated"></canvas>
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="text-[11px] font-semibold text-zinc-300">Цвет</label>
+                                <span id="px-color-hex" class="text-[11px] font-mono text-sky-300">#38BDF8</span>
+                            </div>
+                            <input id="px-color-picker" type="color" value="#38bdf8" oninput="setPixelColor(this.value)" class="w-full h-9 rounded-xl bg-transparent border border-white/15 cursor-pointer">
+                            <select onchange="setPixelPalettePreset(this.value)" class="w-full bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white">
+                                <option value="cyber">Палитра: VisionOS Неон</option>
+                                <option value="pico8">Палитра: PICO-8 Классика</option>
+                                <option value="dungeon">Палитра: Подземелье и Земля</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="px-palette-swatches" class="grid grid-cols-8 gap-1.5"></div>
+
+                    <div class="pt-1 border-t border-white/10 space-y-1">
+                        <div class="text-[10px] text-zinc-400">Недавние цвета</div>
+                        <div id="px-recent-swatches" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Библиотека готовых и пользовательских ассетов -->
+                <div class="vision-glass rounded-[22px] p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Библиотека ассетов</h3>
+                        <select id="px-lib-filter" onchange="renderPixelAssetBrowser(this.value)" class="bg-zinc-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white">
+                            <option value="all">Все</option>
+                            <option value="sprite">Спрайты</option>
+                            <option value="texture">Текстуры</option>
+                            <option value="background">Фоны</option>
+                        </select>
+                    </div>
+                    <div id="px-assets-library" class="grid grid-cols-3 gap-2 max-h-[290px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- РАЗДЕЛ 4: ЛИЧНЫЙ ПРОФИЛЬ, СОХРАНЁННЫЕ ПРОЕКТЫ И БИБЛИОТЕКА АССЕТОВ      -->
+    <!-- ======================================================================= -->
+    <section id="view-profile" class="hidden max-w-[1400px] mx-auto px-3 sm:px-6 py-6 space-y-6">
+        <div id="profile-account-card" class="vision-glass rounded-[26px] p-5 sm:p-6"></div>
+
+        <!-- Сохранённые проекты -->
+        <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white">Мои сохранённые проекты</h3>
+                    <p class="text-xs text-zinc-400">Автоматически синхронизируются с Cloud Firestore после входа через Google</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="triggerImportProjectJson()" class="vision-pill px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-200">
+                        Импорт JSON ↑
+                    </button>
+                    <button type="button" onclick="createBlankAndOpenStudio()" class="apple-btn px-3.5 py-2 rounded-xl text-xs font-bold text-white">
+                        + Новый проект
+                    </button>
+                </div>
+            </div>
+            <div id="profile-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Личная библиотека пиксель-арта -->
+        <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-base sm:text-lg font-extrabold text-white">Моя библиотека пиксель-арта</h3>
+                <button type="button" onclick="switchMainView('pixel')" class="vision-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold text-sky-300">
+                    Открыть Пиксель-редактор
+                </button>
+            </div>
+            <div id="profile-assets-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+        </div>
+
+        <!-- Мои опубликованные игры -->
+        <div class="space-y-3">
+            <h3 class="text-base sm:text-lg font-extrabold text-white">Мои опубликованные игры</h3>
+            <div id="profile-published-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- МОДАЛКА ПЛЕЕРА ИГРЫ (60 FPS)                                            -->
+    <!-- ======================================================================= -->
+    <div id="player-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl">
+        <div class="vision-glass-elevated max-w-5xl w-full rounded-[28px] p-4 sm:p-6 border border-white/20 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 id="pl-title" class="text-lg sm:text-xl font-extrabold text-white">Игра</h3>
+                        <span id="pl-scene-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30">Сцена 1</span>
+                    </div>
+                    <p id="pl-author" class="text-xs text-zinc-400 font-mono">@author</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="restartPlayerGame()" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-bold text-zinc-200">Заново</button>
+                    <button type="button" id="pl-like-btn" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-bold text-rose-300">♥ Лайк</button>
+                    <button type="button" id="pl-donate-btn" class="vision-pill px-3 py-1.5 rounded-xl text-xs font-bold text-amber-300">Донат</button>
+                    <button type="button" onclick="closePlayerModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">✕</button>
+                </div>
+            </div>
+
+            <div class="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/15 bg-black">
+                <canvas id="player-canvas" width="800" height="500" class="w-full h-full block"></canvas>
+
+                <!-- Сюжетный выбор в плеере -->
+                <div id="player-choice-overlay" class="hidden absolute inset-x-6 bottom-6 vision-glass-elevated rounded-2xl p-4 border border-purple-400/40 space-y-3">
+                    <p id="player-choice-prompt" class="text-sm font-bold text-white"></p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="player-choice-btn-a" class="apple-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white"></button>
+                        <button type="button" id="player-choice-btn-b" class="vision-pill py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-white"></button>
+                    </div>
+                </div>
+            </div>
+
+            <p id="pl-desc" class="text-xs sm:text-sm text-zinc-300"></p>
+        </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- МОДАЛКИ: ПРОМО, ДОНАТ, ПЕРЕИМЕНОВАНИЕ, ДОБАВЛЕНИЕ ОБЪЕКТА, ПЕРЕМЕННЫЕ   -->
+    <!-- ======================================================================= -->
+    <div id="promo-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="vision-glass-elevated max-w-md w-full rounded-[26px] p-6 relative border border-amber-400/30 space-y-4">
+            <button type="button" onclick="closePromoModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-sm">✕</button>
+            <div class="space-y-1">
+                <span class="text-[11px] font-mono text-amber-300 uppercase font-bold">Продвижение в шапке каталога</span>
+                <h3 class="text-xl font-extrabold text-white">Выкупить Промо-Слот ($2 / 24ч)</h3>
+                <p class="text-xs text-zinc-400">Выбранная игра закрепится на главном баннере каталога на 24 часа.</p>
+            </div>
+            <div>
+                <label class="block text-xs text-zinc-300 mb-1">Игра для продвижения</label>
+                <select id="promo-select-game" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white"></select>
+            </div>
+            <button type="button" onclick="confirmBuyPromo()" class="w-full apple-btn py-3 rounded-2xl text-white font-bold text-xs sm:text-sm">
+                Активировать Промо на 24 часа
+            </button>
+        </div>
+    </div>
+
+    <div id="donate-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="vision-glass-elevated max-w-sm w-full rounded-[26px] p-6 relative border border-white/20 space-y-4 text-center">
+            <button type="button" onclick="closeDonateModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-sm">✕</button>
+            <h3 class="text-lg font-extrabold text-white">Поддержать автора <span id="donate-author-name" class="text-sky-400">@author</span></h3>
+            <p class="text-xs text-zinc-400">100% поддержки идёт создателю игры на новые уровни и пиксельные ассеты.</p>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="sendDonateTip(1)" class="vision-pill py-2.5 rounded-xl text-xs font-bold text-white">$1</button>
+                <button type="button" onclick="sendDonateTip(5)" class="apple-btn py-2.5 rounded-xl text-xs font-bold text-white">$5</button>
+                <button type="button" onclick="sendDonateTip(10)" class="vision-pill py-2.5 rounded-xl text-xs font-bold text-white">$10</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rename-scene-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="vision-glass-elevated max-w-sm w-full rounded-[26px] p-6 relative border border-white/20 space-y-4">
+            <button type="button" onclick="closeRenameSceneModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-sm">✕</button>
+            <h3 class="text-lg font-extrabold text-white">Название сцены</h3>
+            <input id="rename-scene-input" type="text" maxlength="32" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-sky-400">
+            <button type="button" onclick="confirmRenameScene()" class="w-full apple-btn py-2.5 rounded-2xl text-white font-bold text-xs sm:text-sm">Сохранить</button>
+        </div>
+    </div>
+
+    <!-- Добавление нового объекта (Пиксельный спрайт / Тайловая текстура / Фигура — без Emoji) -->
+    <div id="add-sprite-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="vision-glass-elevated max-w-md w-full rounded-[26px] p-6 relative border border-white/20 space-y-4">
+            <button type="button" onclick="closeAddSpriteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-sm">✕</button>
+            <h3 class="text-lg font-extrabold text-white">Новый объект в сцене</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Имя объекта</label>
+                    <input id="new-sp-name" type="text" placeholder="Например: Герой, Платформа, Портал" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">Тип графики</label>
+                        <select id="new-sp-kind" onchange="populateAddSpriteAssetOptions()" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <option value="pixel">Пиксельный спрайт</option>
+                            <option value="texture">Тайловая текстура (платформа)</option>
+                            <option value="rect">Прямоугольник</option>
+                            <option value="circle">Эллипс / Круг</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">Физика</label>
+                        <select id="new-sp-physics" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <option value="free">Свободная</option>
+                            <option value="platformer">Платформер</option>
+                            <option value="solid">Твёрдая платформа</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block text-xs text-zinc-300 mb-1">Пиксельный ассет / Текстура</label>
+                        <select id="new-sp-asset" class="w-full bg-zinc-900 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-300 mb-1">Цвет</label>
+                        <input id="new-sp-color" type="color" value="#38bdf8" class="w-full h-9 bg-transparent border border-white/15 rounded-xl cursor-pointer">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs text-sky-300 mb-1">Ширина (W)</label>
+                        <input id="new-sp-width" type="number" min="8" max="2000" value="52" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-purple-300 mb-1">Высота (H)</label>
+                        <input id="new-sp-height" type="number" min="8" max="2000" value="52" class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-1.5 text-xs font-mono text-white">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-emerald-300 cursor-pointer bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-400/25">
+                    <input id="new-sp-persistent" type="checkbox" class="accent-emerald-400">
+                    <span>Переносить между сценами (скин, размеры, статы)</span>
+                </label>
+            </div>
+            <button type="button" onclick="confirmAddSprite()" class="w-full apple-btn py-2.5 rounded-2xl text-white font-bold text-xs sm:text-sm">Добавить в сцену</button>
+        </div>
+    </div>
+
+    <div id="vars-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="vision-glass-elevated max-w-lg w-full rounded-[26px] p-6 relative border border-white/20 space-y-4">
+            <button type="button" onclick="closeVariablesModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-sm">✕</button>
+            <h3 class="text-lg font-extrabold text-white">Переменные и Списки</h3>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-white/5 p-3 rounded-2xl border border-white/10">
+                <input id="new-var-name" type="text" placeholder="Имя (Монеты)" class="col-span-2 bg-black/40 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white">
+                <select id="new-var-type" class="bg-zinc-900 border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white">
+                    <option value="number">Число (Number)</option>
+                    <option value="string">Строка (String)</option>
+                    <option value="boolean">Логический (Bool)</option>
+                    <option value="list">Список (Array)</option>
+                </select>
+                <select id="new-var-scope" class="bg-zinc-900 border border-white/15 rounded-xl px-2 py-1.5 text-xs text-white">
+                    <option value="global">Глобальная</option>
+                    <option value="local">Для спрайта</option>
+                </select>
+                <input id="new-var-init" type="text" placeholder="Начальное значение" class="col-span-2 bg-black/40 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white">
+                <label class="flex items-center gap-1.5 text-[11px] text-zinc-300">
+                    <input id="new-var-hud" type="checkbox" checked class="accent-sky-400">
+                    <span>В HUD</span>
+                </label>
+                <button type="button" onclick="createStudioVariable()" class="apple-btn py-1.5 rounded-xl text-xs font-bold text-white">+ Создать</button>
+            </div>
+
+            <div id="vars-modal-list" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="slot-picker-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="vision-glass-elevated max-w-md w-full rounded-[24px] p-5 relative border border-white/20 space-y-3">
+            <button type="button" onclick="closeSlotPicker()" class="absolute top-3.5 right-3.5 w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-xs">✕</button>
+            <h4 class="text-sm font-extrabold text-white">Вставить репортёр или оператор в слот</h4>
+            <div id="slot-picker-list" class="grid grid-cols-1 gap-1.5 max-h-72 overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="publish-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+        <div class="vision-glass-elevated max-w-md w-full rounded-[26px] p-6 relative border border-white/20 space-y-4">
+            <button type="button" onclick="closePublishModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-zinc-300 text-sm">✕</button>
+            <h3 class="text-xl font-extrabold text-white">Опубликовать в Каталог Топ-1</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Никнейм автора</label>
+                    <input id="pub-author" type="text" value="@creator_pro" class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-300 mb-1">Описание игры</label>
+                    <textarea id="pub-desc" rows="3" placeholder="Опиши геймплей, управление и комнаты..." class="w-full bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+                </div>
+            </div>
+            <button type="button" onclick="confirmPublishGame()" class="w-full apple-btn py-3 rounded-2xl text-white font-bold text-xs sm:text-sm">
+                Опубликовать игру
+            </button>
+        </div>
+    </div>
+
+    <!-- Точка входа ES-модулей GlassWeb 5.0 -->
+    <script type="module" src="./js/catalog-and-player.js"></script>
+</body>
+</html>

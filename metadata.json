@@ -1,0 +1,6 @@
+{
+  "name": "GlassWeb 4.5",
+  "description": "Студия визуальной разработки игр и игровой портал в стиле Apple Glassmorphism с мультисценами, переносом персонажа и 60 FPS движком.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

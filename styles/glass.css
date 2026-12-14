@@ -1,0 +1,375 @@
+/* GlassWeb 5.0 — Apple VisionOS Frosted Glass, Code Blocks & Pixel Studio Styles */
+
+:root {
+    --bg-void: #060913;
+    --glass-bg: rgba(16, 20, 32, 0.72);
+    --glass-bg-elevated: rgba(22, 28, 44, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-border-strong: rgba(255, 255, 255, 0.22);
+    --glass-highlight: rgba(255, 255, 255, 0.08);
+    --accent-sky: #38bdf8;
+    --accent-indigo: #6366f1;
+}
+
+* {
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-void);
+    background-image:
+        radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.14), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(139, 92, 246, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 94%, rgba(99, 102, 241, 0.12), transparent 44%);
+    background-attachment: fixed;
+    color: #f4f4f5;
+    overflow-x: hidden;
+}
+
+/* Apple VisionOS / macOS Frosted Glass */
+.vision-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(165%);
+    -webkit-backdrop-filter: blur(24px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        0 18px 45px -18px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.11);
+}
+
+.vision-glass-elevated {
+    background: var(--glass-bg-elevated);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow:
+        0 24px 55px -16px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+.vision-pill {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease, color 0.16s ease;
+}
+
+.vision-pill:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
+    transform: translateY(-1px);
+}
+
+.vision-pill:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.apple-btn {
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #8b5cf6 100%);
+    box-shadow: 0 8px 24px -6px rgba(99, 102, 241, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: filter 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.apple-btn:hover {
+    filter: brightness(1.09);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+/* ============================================================================
+ * ПЕРЕРАБОТАННЫЕ БЛОКИ КОДА (GLASSMORPHISM + ТАКТИЛЬНЫЕ ЗАМКИ + DRAG GRIP)
+ * ============================================================================ */
+
+.scratch-block {
+    position: relative;
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: #ffffff;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    box-shadow:
+        0 6px 16px -4px rgba(0, 0, 0, 0.45),
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    user-select: none;
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+/* Пазл-замок снизу у командных блоков в рабочей области */
+.workspace-block:not(.scratch-hat)::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 20px;
+    width: 18px;
+    height: 4px;
+    border-radius: 0 0 5px 5px;
+    background: rgba(6, 9, 19, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    pointer-events: none;
+}
+
+.workspace-block::after {
+    content: "";
+    position: absolute;
+    bottom: -4px;
+    left: 21px;
+    width: 16px;
+    height: 4px;
+    border-radius: 0 0 5px 5px;
+    background: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: none;
+    pointer-events: none;
+}
+
+.scratch-block:hover {
+    filter: brightness(1.06);
+    box-shadow:
+        0 10px 22px -6px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.22);
+}
+
+.scratch-block.block-dragging {
+    opacity: 0.48;
+    transform: scale(0.97);
+}
+
+.scratch-hat {
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    padding-top: 9px;
+    padding-bottom: 8px;
+}
+
+.block-drag-grip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: -1px;
+    opacity: 0.58;
+    cursor: grab;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.scratch-block:hover .block-drag-grip {
+    opacity: 0.95;
+    background: rgba(0, 0, 0, 0.18);
+}
+
+.block-drag-grip:active {
+    cursor: grabbing;
+}
+
+.scratch-reporter {
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    cursor: grab;
+    transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.scratch-reporter:hover {
+    filter: brightness(1.08);
+}
+
+.scratch-boolean {
+    clip-path: polygon(9px 0%, calc(100% - 9px) 0%, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0% 50%);
+    padding: 4px 15px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    cursor: grab;
+}
+
+/* Богатые градиенты категорий */
+.cat-events    { background: linear-gradient(135deg, #facc15 0%, #eab308 55%, #ca8a04 100%); color: #18181b; border-color: rgba(254, 240, 138, 0.5); }
+.cat-motion    { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 60%, #1d4ed8 100%); }
+.cat-camera    { background: linear-gradient(135deg, #06b6d4 0%, #0284c7 60%, #0369a1 100%); }
+.cat-scenes    { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 60%, #0f766e 100%); }
+.cat-looks     { background: linear-gradient(135deg, #a855f7 0%, #9333ea 58%, #7e22ce 100%); }
+.cat-sound     { background: linear-gradient(135deg, #ec4899 0%, #db2777 60%, #be185d 100%); }
+.cat-control   { background: linear-gradient(135deg, #fb923c 0%, #f97316 58%, #ea580c 100%); }
+.cat-sensing   { background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 60%, #0369a1 100%); }
+.cat-operators { background: linear-gradient(135deg, #22c55e 0%, #16a34a 60%, #15803d 100%); }
+.cat-variables { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 60%, #be123c 100%); }
+.cat-lists     { background: linear-gradient(135deg, #ef4444 0%, #dc2626 60%, #991b1b 100%); }
+
+.cat-events input,
+.cat-events select {
+    background: rgba(24, 24, 27, 0.82);
+    color: #fef9c3;
+}
+
+.scratch-block input,
+.scratch-block select,
+.scratch-reporter input,
+.scratch-reporter select,
+.scratch-boolean input,
+.scratch-boolean select {
+    background: rgba(6, 9, 19, 0.44);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 7px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.scratch-block input:focus,
+.scratch-block select:focus,
+.scratch-reporter input:focus,
+.scratch-reporter select:focus {
+    border-color: rgba(255, 255, 255, 0.72);
+    background: rgba(6, 9, 19, 0.72);
+}
+
+.arg-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: rgba(6, 9, 19, 0.34);
+    border: 1px dashed rgba(255, 255, 255, 0.34);
+    border-radius: 999px;
+    padding: 1px 6px;
+    min-width: 36px;
+    min-height: 23px;
+    transition: all 0.15s ease;
+}
+
+.arg-slot.drag-over {
+    background: rgba(56, 189, 248, 0.48);
+    border-color: #ffffff;
+    border-style: solid;
+    transform: scale(1.06);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
+}
+
+.drop-zone {
+    height: 9px;
+    border-radius: 8px;
+    margin: 2px 0;
+    transition: height 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.drop-zone.drag-over {
+    height: 24px;
+    background: rgba(56, 189, 248, 0.28);
+    border: 1.5px dashed #38bdf8;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.32);
+}
+
+.c-nested {
+    margin-left: 16px;
+    padding-left: 12px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border-left: 3px solid rgba(255, 255, 255, 0.28);
+    border-bottom-left-radius: 8px;
+    min-height: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.c-footer-cap {
+    margin-left: 16px;
+    height: 7px;
+    width: 72px;
+    border-radius: 0 0 8px 8px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.workspace-grid {
+    background-color: rgba(8, 11, 20, 0.86);
+    background-image:
+        radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+.workspace-grid.workspace-drag-over {
+    box-shadow: inset 0 0 0 2px rgba(56, 189, 248, 0.45);
+}
+
+.stack-card {
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(14px);
+}
+
+/* Плавающий HUD управления камерой сцены */
+.stage-hud {
+    background: rgba(10, 14, 24, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.72);
+}
+
+/* Шахматная подложка для превью пиксель-арта */
+.pixel-checker {
+    background-color: #121622;
+    background-image:
+        linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+    background-size: 12px 12px;
+    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+}
+
+/* Кастомный скроллбар */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.34); }

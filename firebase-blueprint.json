@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account profile containing isolated PII and personal settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^@[a-zA-Z0-9_\\-]{1,31}$"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "avatarAssetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "handle", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public creator card without PII for catalog attribution.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^@[a-zA-Z0-9_\\-]{1,31}$"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "avatarAssetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "handle", "updatedAt"]
+    },
+    "SavedProject": {
+      "title": "SavedProject",
+      "description": "Private cloud-saved GlassWeb game project belonging to an authenticated creator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "activeSceneId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "variables": {
+          "type": "array",
+          "description": "Bounded list of game variable/list definitions."
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Bounded list of scene definitions with sprites and scripts."
+        },
+        "assets": {
+          "type": "array",
+          "description": "Bounded list of embedded pixel art sprites, textures, and backgrounds."
+        },
+        "sceneCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "title", "activeSceneId", "variables", "scenes", "assets", "sceneCount", "createdAt", "updatedAt"]
+    },
+    "PixelAsset": {
+      "title": "PixelAsset",
+      "description": "Reusable pixel art sprite, tileable platform texture, or scene background owned by a creator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "category": {
+          "type": "string",
+          "enum": ["sprite", "texture", "background"]
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "palette": {
+          "type": "array",
+          "description": "Indexed hex color palette (max 64 colors)."
+        },
+        "pixels": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "name", "category", "width", "height", "palette", "pixels", "createdAt", "updatedAt"]
+    },
+    "PublishedGame": {
+      "title": "PublishedGame",
+      "description": "Publicly playable game published to the GlassWeb Top-1 catalog.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorHandle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32,
+          "pattern": "^@[a-zA-Z0-9_\\-]{1,31}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "activeSceneId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "variables": {
+          "type": "array"
+        },
+        "scenes": {
+          "type": "array"
+        },
+        "assets": {
+          "type": "array"
+        },
+        "views": {
+          "type": "number"
+        },
+        "likes": {
+          "type": "number"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "authorHandle", "title", "activeSceneId", "variables", "scenes", "assets", "views", "likes", "published", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Private user profiles with isolated email PII, accessible only by owner."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public creator profiles without PII."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/SavedProject" },
+      "description": "Owner-scoped cloud-saved studio game projects."
+    },
+    "/userAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/PixelAsset" },
+      "description": "Owner-scoped pixel art sprites, textures, and backgrounds."
+    },
+    "/publishedGames/{gameId}": {
+      "schema": { "$ref": "#/entities/PublishedGame" },
+      "description": "Publicly playable community games published to the catalog."
+    }
+  }
+}
